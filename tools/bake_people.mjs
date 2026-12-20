@@ -167,12 +167,13 @@ const boxg = (w, h, d, x, y, z, rx = 0, ry = 0) => { const g = new THREE.BoxGeom
 const ball = (r, c) => { const g = new THREE.SphereGeometry(r, 10, 8); g.translate(...c); return g; };
 const zip = (p, y0, y1, c, T) => { for (let y = y0; y < y1; y += 0.02) { let d = 0.25; for (let i = 0; i < 24; i++) { const v = T(0, y, d); if (v < 0.0005) break; d -= v * 0.8; } p.geo(boxg(0.011, 0.021, 0.006, 0, y, d + 0.001), FIX, hex(c), bodyW); } };
 const HB = [[-0.22, 1.36, -0.24], [0.22, 1.62, 0.18]], SB = [[-0.2, 1.26, -0.17], [0.2, 1.62, 0.2]];
-function suit(p, w, tie, bow) {
-  p.body(torsoF({ hem: 0.82, sleeve: 0.505, sl: 0.014, loose: 0.018, w, collar: 0.005 }), TOP, (x, y, z) => (z > 0.04 && abs(x) < (y - 1.08) * 0.21 ? { reg: FIX, c: [240, 242, 248] } : W3)); p.body(neckF, SKIN, W3, 0.012);
-  p.body((x, y, z) => cap(abs(x), y, z, [0.012, 1.475, 0.08], [0.06, 1.495, 0.0], 0.013, 0.02), FIX, hex(0xf2f4fa), 0.0095, [-0.12, 1.4, -0.1], [0.12, 1.56, 0.14]);
+function suit(p, w, tie, bow, fem = 0) {
+  p.body(torsoF({ hem: 0.82, sleeve: 0.505, sl: 0.014, loose: 0.018, w, fem, collar: 0.005 }), TOP, (x, y, z) => (z > 0.04 && abs(x) < (y - 1.08) * 0.21 ? { reg: FIX, c: [186, 189, 198] } : W3)); p.body(neckF, SKIN, W3, 0.012);
+  p.body((x, y, z) => cap(abs(x), y, z, [0.012, 1.475, 0.08], [0.06, 1.495, 0.0], 0.013, 0.02), FIX, hex(0xbcc0ca), 0.0095, [-0.12, 1.4, -0.1], [0.12, 1.56, 0.14]);
   if (bow) p.body((x, y, z) => smin(cap(abs(x), y, z, [0.012, 1.455, 0.128], [0.052, 1.455, 0.122], 0.008, 0.023), sph(x, y, z, 0, 1.455, 0.132, 0.013), 0.004), FIX, hex(tie), 0.0075, [-0.1, 1.4, 0.06], [0.1, 1.5, 0.18]);
   else p.body((x, y, z) => smax(ell(x, y, z, 0, 1.24, 0.135 + (1.35 - y) * 0.06, 0.021 + (1.45 - y) * 0.05, 0.21, 0.016), y - 1.46, 0.005), FIX, (x, y) => hex(sin((y + x) * 170) > 0.6 ? 0xffffff : tie), 0.009, [-0.07, 1.0, 0.05], [0.07, 1.5, 0.22]);
   for (const q of [-1, 1]) p.body((x, y, z) => smax(rbox(x * q - 0.07 - (y - 1.3) * 0.22, y - 1.31, z - 0.142 + (y - 1.31) * 0.14, 0, 0, 0, 0.03, 0.12, 0.005, 0.004), (1.2 - y) * 0.3 - x * q + 0.03, 0.005), TOP, [210, 210, 220], 0.0085, [-0.17, 1.15, 0.05], [0.17, 1.46, 0.2]);
+  { const T = torsoF({ loose: 0.018, w, fem }); let d = 0.25; for (let i = 0; i < 30; i++) d -= Math.max(0, T(0.108, 1.35, d)) * 0.8; for (const [h, y, c] of [[0.026, 0, 0xf6f8fc], [0.0045, 0.0085, 0x1b50b4], [0.0045, -0.0085, 0x1b50b4]]) p.geo(boxg(0.036, h, 0.005, 0.108, 1.35 + y, d + (y ? 0.012 : 0.01)), FIX, hex(c), bodyW); } // flag pin
   p.body(pantsF({ loose: 0.014 }), LEGS); shoes(p, 0x121216, 0x1d1d22);
 }
 
@@ -214,19 +215,15 @@ const list = {
     p.body(torsoF({ hem: 0.87, sleeve: 0.19, sl: 0.02, w: 1.12, loose: 0.02 }), TOP, (x, y, z) => (z > 0.05 && Math.pow(abs(sin(x * 63 + 2) * sin(y * 41 + x * 30)), 12) > 0.35 ? { reg: FIX, c: [150, 150, 158] } : W3)); p.body(pantsF({ loose: 0.016 }), LEGS); shoes(p, 0x34302d, 0xd0d4dc);
   }],
   // ---- arena rivals: invented characters
-  orator: ['hero', (p) => { basics(p, { nose: 1.25, smile: 0.6, open: 0.5, browT: 1.2, ang: -0.6, iris: 0x2f6b3c }); p.head(hair.pomp(), HAIR); p.head(stacheF({ curl: 1 }), HAIR); suit(p, 0.94, 0xf3c53a, true); }],
+  orator: ['hero', (p) => { basics(p, { nose: 1.25, smile: 0.6, open: 0.5, browT: 1.2, ang: -0.6, iris: 0x2f6b3c }); p.head(hair.pomp(), HAIR); p.head(stacheF({ curl: 1 }), HAIR); suit(p, 0.94, 0x1f4fb0, false); }],
   champ: ['hero', (p) => {
-    basics(p, { jaw: 0.009, nose: 1.15, browT: 1.5, ang: 1.4, stubble: 0.35, iris: 0x53402c }); p.head(hair.mohawk(), HAIR, W3, 0.0075, [-0.1, 1.6, -0.22], [0.1, 1.95, 0.2]); p.body((x, y, z) => armF(x, y, z) - 0.012, SKIN, W3, 0.013); p.body(neckF, SKIN, W3, 0.012);
-    p.body(torsoF({ hem: 0.9, sleeve: 0.02, sl: 0.006, w: 1.14, loose: 0.01 }), TOP, (x, y) => ((y > 1.36 && abs(x) > 0.1) || y > 1.43 ? { reg: SKIN, c: W3 } : W3)); p.body(pantsF({ loose: 0.026, end: 0.52 }), LEGS); p.body((x, y, z) => cap(abs(x), y, z, [0.098, 0.55, 0.004], [0.098, 0.12, -0.004], 0.066, 0.046), SKIN, W3, 0.015);
-    const belt = pantsF({ loose: 0.04, top: 1.05 }); p.body((x, y, z) => smax(belt(x, y, z), 0.955 - y, 0.01), FIX, (x, y, z) => hex(z > 0.06 && len(x, (y - 1.0) * 1.2) < 0.07 ? 0xffe9a8 : 0xe0a52a), 0.012); shoes(p, 0xc22b2b, 0xffffff);
-  }],
-  host: ['hero', (p) => { basics(p, { smile: 1, open: 0.3, jaw: 0.006, browT: 0.9, iris: 0x3d78b8 }); p.head(hair.pomp(), HAIR); suit(p, 1.02, 0xff4f9a, false); const b = hp([0.05, -0.055, 0.085]); p.geo(tube([hp([0.082, 0, 0.01]), hp([0.078, -0.04, 0.05]), b], 0.0035, 20), FIX, hex(0x111216), onHead); p.geo(ball(0.011, b), FIX, hex(0x111216), onHead); }],
+    basics(p, { jaw: 0.009, nose: 1.15, browT: 1.5, ang: 1.4, stubble: 0.35, iris: 0x53402c }); p.head(hair.mohawk(), HAIR, W3, 0.0075, [-0.1, 1.6, -0.22], [0.1, 1.95, 0.2]); suit(p, 1.14, 0xb3202c, false); }],
+  host: ['hero', (p) => { basics(p, { smile: 1, open: 0.3, jaw: 0.006, browT: 0.9, iris: 0x3d78b8 }); p.head(hair.pomp(), HAIR); suit(p, 1.02, 0x2b6fc4, false); const b = hp([0.05, -0.055, 0.085]); p.geo(tube([hp([0.082, 0, 0.01]), hp([0.078, -0.04, 0.05]), b], 0.0035, 20), FIX, hex(0x111216), onHead); p.geo(ball(0.011, b), FIX, hex(0x111216), onHead); }],
   president: ['hero', (p) => {
     basics(p, { fat: 1, nose: 1.1, smile: 0.4, browT: 1.6, iris: 0x4b5a6b }); p.head(hair.curly({ a: 0.012, t: 0.014, side: 1.2, hi: 0.03, f: 105 }), HAIR); p.head(stacheF({ curl: 1 }), HAIR); p.head(beardF({ t: 0.008, l: 0.02 }), HAIR); suit(p, 1.14, 0xb52a2a, false);
-    const T = torsoF({ w: 1.14, loose: 0.026, hem: 0.95, sleeve: 0.1 }), q = (x, y) => abs((x + (y - 1.2) * 0.72) * 0.81); p.body((x, y, z) => smax(T(x, y, z), q(x, y) - 0.034, 0.006), FIX, (x, y) => hex(q(x, y) < 0.012 ? 0xfff0c0 : 0xd9a521), 0.0115);
   }],
   judge: ['hero', (p) => {
-    basics(p, { fem: 1, nose: 0.85, brow: 0.6, browT: 0.8, ang: 0.8, lips: [190, 50, 60], smile: 0.1, iris: 0x3f7d4a }); p.head(hair.bun({ t: 0.012 }), HAIR); p.body(robeF, TOP); p.body(neckF, SKIN, W3, 0.012); p.body((x, y, z) => smax(ell(x, y, z, 0, 1.37, 0.135, 0.045 + (1.45 - y) * 0.14, 0.11, 0.022) + 0.004 * sin(y * 150), y - 1.46, 0.01), FIX, hex(0xf6f4ee), 0.009, [-0.12, 1.2, 0.05], [0.12, 1.5, 0.2]); p.body(pantsF({}), LEGS); shoes(p, 0x6b1620, 0x2a0b10);
+    basics(p, { fem: 1, nose: 0.85, brow: 0.6, browT: 0.8, ang: 0.8, lips: [190, 50, 60], smile: 0.1, iris: 0x3f7d4a }); p.head(hair.bun({ t: 0.012 }), HAIR); suit(p, 0.95, 0xb3202c, false, 1);
     for (const q of [-1, 1]) { const g = new THREE.TorusGeometry(0.0235 * K, 0.0022 * K, 6, 26); g.translate(...hp([q * 0.031, 0.003, 0.1])); p.geo(g, FIX, hex(0xd9a92c), onHead); p.geo(tube([hp([q * 0.054, 0.005, 0.097]), hp([q * 0.08, 0.008, 0.03]), hp([q * 0.082, 0.004, -0.01])], 0.0024, 10, 5), FIX, hex(0xd9a92c), onHead); }
   }],
   // ---- crowd, tinted per person

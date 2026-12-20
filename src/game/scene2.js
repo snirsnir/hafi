@@ -83,7 +83,7 @@ function fightDraw(){
   let n=(i+9)*4+r,X=i*.86+(r%2)*.4+.12*sin(n*5),Z=4.85+r*1.25,Y=-.85+r*.45;if(!visible(X,Y+1,Z,1.4))continue;
   let kind=[0,4,6,4,0,3,6][(n*3)%7];if(r===2&&n%5===0)kind=2;idle(kind,sim*(1+.25*impact),n*1.3);
   person('c'+(n*5)%8,crowdTint[(n*13)%97],X,Y+(kind===0||kind===6?(.08+.14*impact)*max(0,sin(sim*5+n)):0),Z,PI+.25*sin(n),.96,1);
-  if(kind===2)City.sign(n,(hand.R[0]+hand.L[0])/2,max(hand.R[1],hand.L[1])-.05,(hand.R[2]+hand.L[2])/2,PI,.06*sin(sim*2+n));
+  if(kind===2)City.sign(floor(n/5),(hand.R[0]+hand.L[0])/2,max(hand.R[1],hand.L[1])-.05,(hand.R[2]+hand.L[2])/2,PI,.06*sin(sim*2+n));
   let f=max(0,sin(7*sim+5*n))**60;if(f>.03&&n%3===0)glow(X,Y+1.6,Z-.25,.75,'226,242,255',f*.8)
  }
  for(let q of [-1,1]){light(q*3,.4,4.5,3.4,q>0?74:14,24,q>0?16:92);light(q*5,7,8,4,q>0?70:14,24,q>0?16:84);glow(q*4.95,1.86,2.7,.9,q>0?'255,70,40':'50,120,255',.6)}
@@ -152,7 +152,7 @@ function drawPlaza(){
  for(let j=floor(player.z/10)-1;j<player.z/10+6;j++)for(let q of [-1,1])for(let i=0;i<3;i++){
   let X=q*(10.6+(i%2)*.8),Z=j*10+i*2.6+.5,n=abs(j*7+i*3+(q>0?11:0));if(Z>385||!visible(X,1,Z,1.6)||hypot(X-ex,Z-ez)<2)continue;
   let kind=n%4===0?1:n%5===1?2:[0,4,6,3][n%4];idle(kind,sim,n);person('c'+(n*5)%8,crowdTint[(n*13)%97],X,.14,Z,-q*1.5,1);
-  if(kind===1)City.cloth(hand.R[0],hand.R[1]-.5,hand.R[2],1.8,n,'israel',1);else if(kind===2)City.sign(n,(hand.R[0]+hand.L[0])/2,max(hand.R[1],hand.L[1])-.05,(hand.R[2]+hand.L[2])/2,-q*1.5,0)
+  if(kind===1)City.cloth(hand.R[0],hand.R[1]-.5,hand.R[2],1.8,n,'israel',1);else if(kind===2)City.sign(floor(n/5),(hand.R[0]+hand.L[0])/2,max(hand.R[1],hand.L[1])-.05,(hand.R[2]+hand.L[2])/2,-q*1.5,0)
  }
  for(let b of race.dogs)dogDraw(b);
  let b=race.shot;if(!b)return;
