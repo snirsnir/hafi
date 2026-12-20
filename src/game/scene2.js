@@ -67,7 +67,8 @@ function fighterDraw(o){
   else if(!o.hp){let t=d.mode==='result'?easeSky((sim-d.until+1.73)*2):0;if(d.mode==='finish'){pose.lean=.35+.12*sin(sim*4);pose.hp=.4;pose.roll=.09*sin(sim*3);mixA(aF,[-.15,.15,0,-.2],1);mixA(aB,[-.1,.15,0,-.2],1);pose.drop=.16;lF[1]=lB[1]=.8}else{pose.tilt=-1.48*t;y+=.13*t;x-=dir*.1*t;mixA(aF,[-.3,1.1,0,-.3],t);mixA(aB,[-.3,1.1,0,-.3],t);lF[0]=-.3;lB[0]=-.1;pose.lean*=1-t}}
   else if(d.mode==='result')idle(6,sim,o.id)
  }
- person(cast[o.id],LOOK[cast[o.id]],x,y,z,yaw,o.id>5?1.05:1.03,0,hurt*.1,1,.12,.06);
+ let feel=!o.hp||hurt>.12||d.mode==='slam'&&!isA?'hurt':d.mode==='result'?'win':u<m.duration?'yell':'';
+ person(Folk.mien(cast[o.id],feel),LOOK[cast[o.id]],x,y,z,yaw,o.id>5?1.05:1.03,0,hurt*.1,1,.12,.06);
  let g=Sets.glove()[isA?0:1];for(let h of [hand.R,hand.L])g.add(h[0],h[1],h[2],yaw,1.06);
  blob(x,0,.85,78);light(x,-.1,2.2,1.8,34,34,38)
 }
@@ -111,8 +112,8 @@ function rideDraw(x,y,z,yaw,mode,rider){
  else{
   let lean=cap(-race.vx*.035,-.35,.35);Sets[mode===1?'bike':'scooter']().add(x,y,z,yaw,1.06,0,rider?lean:0);E.light(x,z,.6,1.1,-60,0,0);glow(x+.5*s,y+1.02,z+.5*c,.9,'255,240,214',.4);glow(x-.5*s,y+(mode===1?.87:.32),z-.5*c,.8,'255,32,21',.7);
   if(rider){rest();let t=sim*11;
-   if(mode===1){pose.lean=.62;pose.hp=-.35;for(let [l,q] of [[pose.lR,1],[pose.lL,-1]]){l[0]=-.95+.36*sin(t)*q;l[1]=1.15-.42*cos(t)*q;l[2]=.04}pose.aR[0]=pose.aL[0]=-1.42;pose.aR[3]=pose.aL[3]=-.32;pose.aR[1]=pose.aL[1]=.12;pose.roll=lean;person(cast[player.id],LOOK[cast[player.id]],x-.2*s,y+.09,z-.2*c,yaw,1.02,0)}
-   else{pose.lean=.1+.05*sin(sim*5);pose.drop=.05;pose.lR[0]=.16;pose.lL[0]=-.2;pose.lR[1]=pose.lL[1]=.2;pose.aR[0]=pose.aL[0]=-.95;pose.aR[3]=pose.aL[3]=-.5;pose.roll=lean;person(cast[player.id],LOOK[cast[player.id]],x-.06*s,y+.23,z-.06*c,yaw,1.02,0)}}
+   if(mode===1){pose.lean=.62;pose.hp=-.35;for(let [l,q] of [[pose.lR,1],[pose.lL,-1]]){l[0]=-.95+.36*sin(t)*q;l[1]=1.15-.42*cos(t)*q;l[2]=.04}pose.aR[0]=pose.aL[0]=-1.42;pose.aR[3]=pose.aL[3]=-.32;pose.aR[1]=pose.aL[1]=.12;pose.roll=lean;person(Folk.mien(cast[player.id],feeling()),LOOK[cast[player.id]],x-.2*s,y+.09,z-.2*c,yaw,1.02,0)}
+   else{pose.lean=.1+.05*sin(sim*5);pose.drop=.05;pose.lR[0]=.16;pose.lL[0]=-.2;pose.lR[1]=pose.lL[1]=.2;pose.aR[0]=pose.aL[0]=-.95;pose.aR[3]=pose.aL[3]=-.5;pose.roll=lean;person(Folk.mien(cast[player.id],feeling()),LOOK[cast[player.id]],x-.06*s,y+.23,z-.06*c,yaw,1.02,0)}}
  }
  if(rider&&race.boost>sim)for(let i=0;i<26;i++){let a=(i*.618+sim*3)%1,q=i%2?-1:1;E.streak(x+q*(1+a)*c-(2+a*5)*s,y+.3+a,z-(2+a*5)*c-q*(1+a)*s,x+q*(1+a)*c-(3.2+a*5)*s,y+.3+a,z-(3.2+a*5)*c-q*(1+a)*s,.02,1.2,2.2,4,.7*(1-a));glow(x-2.3*s,y+.4,z-2.3*c,2.2,'70,150,255',.5)}
  if(rider&&y<.15){let dirt=race.dirt;for(let i=0;i<(dirt?30:14);i++){let a=(i*.618+sim*1.6)%1,q=i%2?-.7:.7;E.spark(dirt?1:4,x+q*c-(1.8+a*4.5)*s+.4*sin(i*9),.15+a*(dirt?1.5:.5),z-(1.8+a*4.5)*c-q*s,.25+a*(dirt?1.3:.4),dirt?.72:.7,dirt?.5:.8,dirt?.34:.95,(dirt?.32:.12)*(1-a),i,i)}}

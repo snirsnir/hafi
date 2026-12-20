@@ -62,7 +62,9 @@ const neckF = (x, y, z) => smax(cap(x, y, z, [0, 1.42, -0.012], [0, 1.62, 0.002]
 // ---- head, modelled life size and enlarged by K for the drawn look
 const K = 1.2, HC = [0, 1.675, 0.012], hs = (f) => (x, y, z) => K * f((x - HC[0]) / K, (y - HC[1]) / K, (z - HC[2]) / K), hp = (p) => p.map((v, i) => v * K + HC[i]);
 const skull = (x, y, z) => ell(x, y, z, 0, 0.035, -0.012, 0.077, 0.088, 0.096);
-function faceF({ jaw = 0, nose = 1, brow = 1, fem = 0, smile = 0, open = 0, fat = 0, lid = 0.0078, low = 0.0062, cheek = 0, noseW = 1 }) {
+// mouth line: a plain wedge, or a round grin when `arc` is set
+const mouthY = (x, smile, arc) => -0.0585 + smile * (arc ? x * x * arc : x * 0.35);
+function faceF({ mw = 1, arc = 0, jaw = 0, nose = 1, brow = 1, fem = 0, smile = 0, open = 0, fat = 0, lid = 0.0078, low = 0.0062, cheek = 0, noseW = 1 }) {
   return (x0, y, z) => {
     const x = abs(x0); let t = smin(skull(x, y, z), ell(x, y, z, 0, -0.028, 0.018, 0.063 + fat * 0.008, 0.084, 0.07), 0.04);
     t = smin(t, ell(x, y, z, 0, -0.074, 0.032, 0.046 + jaw + fat * 0.01, 0.036, 0.046), 0.04);
@@ -73,11 +75,11 @@ function faceF({ jaw = 0, nose = 1, brow = 1, fem = 0, smile = 0, open = 0, fat 
     t = smin(t, smax(sph(x, y, z, 0.031, 0.004, 0.0715, 0.0203), y + low, 0.002), 0.003);
     t = smin(t, cap(x, y, z, [0, 0.014, 0.086], [0, -0.028, 0.1 + 0.004 * nose], 0.0075, 0.0115 * nose), 0.014);
     t = smin(t, ell(x, y, z, 0.0115 * nose * noseW, -0.0325, 0.0935, 0.0085, 0.0065, 0.0095), 0.006);
-    const my = -0.0585 + smile * x * 0.35; // the mouth line lifts toward the corners
+    const my = mouthY(x, smile, arc); // the mouth line lifts toward the corners
     t = smin(t, ell(x, y, z, 0, -0.06, 0.07, 0.03, 0.02, 0.018), 0.02);
-    t = smin(t, cap(x, y, z, [0, my + 0.005, 0.0855], [0.021 + smile * 0.006, my + 0.002 + smile * 0.007, 0.074], 0.0048 + fem * 0.001, 0.002), 0.006);
-    t = smin(t, cap(x, y, z, [0, my - 0.0075 - open * 0.016, 0.0845], [0.016 + smile * 0.005, my - 0.004 - open * 0.009 + smile * 0.005, 0.076], 0.006 + fem * 0.001, 0.003), 0.006);
-    t = smax(t, -ell(x, y, z, 0, my - 0.001 - open * 0.008, 0.088, 0.022 + smile * 0.008, 0.0016 + open * 0.0105, 0.014), 0.003);
+    t = smin(t, cap(x, y, z, [0, my + 0.005, 0.0855], [(0.021 + smile * 0.006) * mw, my + 0.002 + smile * 0.007, 0.074], 0.0048 + fem * 0.001, 0.002), 0.006);
+    t = smin(t, cap(x, y, z, [0, my - 0.0075 - open * 0.016, 0.0845], [(0.016 + smile * 0.005) * mw, my - 0.004 - open * 0.009 + smile * 0.005, 0.076], 0.006 + fem * 0.001, 0.003), 0.006);
+    t = smax(t, -ell(x, y, z, 0, my - 0.001 - open * 0.008, 0.088, (0.022 + smile * 0.008) * mw, 0.0016 + open * 0.0105, 0.014), 0.003);
     t = smin(t, ell(x, y, z, 0, -0.099, 0.066, 0.019 + jaw * 0.5, 0.014, 0.015), 0.025);
     const ear = smax(ell(x, y, z, 0.079, -0.002, -0.008, 0.0105, 0.031, 0.02), -ell(x, y, z, 0.087, 0.0, -0.004, 0.007, 0.02, 0.011), 0.005);
     return smin(smin(t, ear, 0.008), cap(x, y, z, [0, -0.07, -0.012], [0, -0.17, -0.018], 0.05, 0.048), 0.03);
@@ -138,19 +140,20 @@ class Person {
   head(fn0, reg, col, h = this.hh, min = [-0.2, 1.4, -0.24], max = [0.2, 1.99, 0.2]) { const wx = this.fw || 1, ly = this.fl || 1, fn = wx === 1 && ly === 1 ? fn0 : (x, y, z) => fn0(x / wx, y < 0 ? y / ly : y, z) * Math.min(1, wx); return this.sdf(hs(fn), min, max, h, reg, col, headW); }
   hands(gl, reg, col) { return this.body(handF(gl), reg, col, this.hd, [-0.7, 0.9, -0.08], [0.7, 1.1, 0.08]); }
   geo(g, reg, col, wf) { return this.add(toArr(g.index ? g.toNonIndexed() : g), reg, col, wf); }
-  eyes(iris, seg) { // ringed spheres: crisp pupil and iris without a texture
+  eyes(iris, seg, glint = true) { // ringed spheres: crisp pupil and iris without a texture
     const ir = hex(iris), rings = [0, 0.25, 0.2501, 0.42, 0.58, 0.5801, 0.63, 0.6301, 0.95, 1.5];
     for (const q of [-1, 1]) {
       const c = hp([q * 0.031 * (this.fw || 1), 0.004, 0.0715]), R = 0.0186 * K, P = [], N = [], I = [], C = [];
       rings.forEach((a, j) => { for (let i = 0; i <= seg; i++) { const t = (i / seg) * Math.PI * 2, n = [sin(a) * cos(t), sin(a) * sin(t), cos(a)]; P.push(...n.map((v, k) => v * R + c[k])); N.push(...n); C.push(j < 2 ? [6, 6, 8] : j < 5 ? ir.map((v) => Math.min(255, v * (0.65 + (0.75 * a) / 0.5) * (1 - (0.35 * n[1]) / 0.5))) : j < 7 ? ir.map((v) => v * 0.3) : [212, 203, 196]); } });
       for (let j = 0; j < rings.length - 1; j++) for (let i = 0; i < seg; i++) { const a = j * (seg + 1) + i, b = a + seg + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
       let k = 0; this.add({ P, N, I }, FIX, () => C[k++], onHead);
+      if (!glint) continue;
       const g = new THREE.SphereGeometry(0.0032 * K, 6, 5); g.translate(c[0] + 0.006 * K, c[1] + 0.0065 * K, c[2] + 0.0165 * K); this.geo(g, FIX, W3, onHead);
     } return this;
   }
   brows(th = 1, ang = 0, dark = 0) { return this.head((x0, y, z) => { const x = abs(x0); return smin(cap(x, y, z, [0.0125, 0.0245 - ang * 0.0045, 0.0905], [0.034, 0.03 + ang * 0.0012, 0.0845], 0.0034 * th, 0.0037 * th), cap(x, y, z, [0.034, 0.03 + ang * 0.0012, 0.0845], [0.054, 0.0235 + ang * 0.002, 0.0655], 0.0037 * th, 0.0012), 0.004) - 0.0007 * sin(x * 900 + y * 500); }, dark ? FIX : HAIR, dark ? [74, 48, 34] : W3, Math.min(this.hh, 0.0042), [-0.08, 1.67, 0.05], [0.08, 1.74, 0.15]); }
 }
-const lipsMask = (X, Y, Z, o) => { const ax = abs(X), sm = o.smile || 0, op = o.open || 0, my = -0.0585 + sm * ax * 0.35; return Z > 0.066 && ax < 0.027 + sm * 0.008 ? clamp(2.2 * (1.05 - (ax / (0.026 + sm * 0.006)) ** 2 - ((Y - my + 0.001 + op * 0.008) / (0.0095 + op * 0.0105)) ** 2)) : 0; };
+const lipsMask = (X, Y, Z, o) => { const ax = abs(X), sm = o.smile || 0, op = o.open || 0, mw = o.mw || 1, my = mouthY(ax, sm, o.arc); return Z > 0.066 && ax < (0.027 + sm * 0.008) * mw ? clamp(2.2 * (1.05 - (ax / ((0.026 + sm * 0.006) * mw)) ** 2 - ((Y - my + 0.001 + op * 0.008) / (0.0095 + op * 0.0105)) ** 2)) : 0; };
 // Face paint multiplies the skin tone: lips, cheeks, stubble, darker eye line.
 const facePaint = (o) => (x, y, z) => {
   const X = abs(x) / K, Y = (y - HC[1]) / K, Z = (z - HC[2]) / K, L = lipsMask(X, Y, Z, o), g2 = (a, b) => Math.exp(-(a * a) - b * b); let c = W3;
@@ -158,10 +161,11 @@ const facePaint = (o) => (x, y, z) => {
   if (Z > 0.03) mix([255, 214, 200], 0.55 * g2((X - 0.043) / 0.02, (Y + 0.022) / 0.018)); if (Z > 0.08) mix([255, 215, 200], 0.5 * g2(X / 0.013, (Y + 0.03) / 0.01)); if (X > 0.073) mix([250, 205, 190], 0.5);
   if (o.stubble) mix(o.stubbleC || [112, 104, 108], o.stubble * ss(-0.026, -0.046, Y - ss(0.03, 0.07, X) * 0.035) * ss(-0.16, -0.1, Y) * ss(-0.02, 0.01, Z) * (1 - L));
   if (Z > 0.055) mix([150, 120, 115], 0.55 * g2((Y - 0.004) / 0.013, (X - 0.031) / 0.02));
+  if (o.crease && Z > 0.04) { const t = clamp((-0.034 - Y) / 0.034), cx = 0.02 + 0.019 * Math.sqrt(t) * (o.mw || 1); mix([178, 128, 112], o.crease * g2((X - cx) / 0.0042, (Y + 0.05) / 0.022)); mix([196, 150, 136], o.crease * 0.6 * g2((X - 0.056) / 0.006, (Y - 0.002) / 0.008)); }
   mix(o.lips || [214, 140, 130], 0.7 * L); if (o.open && L > 0.2 && Z < 0.079) mix([60, 18, 22], 0.9);
   return c;
 };
-const basics = (p, o) => { p.fw = o.fw; p.fl = o.fl; if (o.teeth) { const sm = o.smile || 0; p.head((x0, y, z) => { const x = abs(x0), my = -0.0585 + sm * x * 0.35 - 0.0005; return smax(ell(x, y, z, 0, my - (o.open || 0) * 0.003, 0.066, 0.0235 + sm * 0.005, 0.0062, 0.0172), my - 0.0065 - y, 0.001); }, FIX, [238, 234, 226], 0.0042, [-0.06, 1.56, 0.06], [0.06, 1.66, 0.14]); } if (o.tongue) p.head((x0, y, z) => ell(abs(x0), y, z, 0, -0.077, 0.076, 0.0135, 0.007, 0.02), FIX, [196, 82, 88], 0.005, [-0.05, 1.53, 0.05], [0.05, 1.66, 0.15]); p.head(faceF(o), SKIN, facePaint(o)); p.eyes(o.iris ?? 0x4a2f1c, p.hb < 0.02 ? 22 : 8); p.brows(o.browT ?? 1, o.ang, o.darkBrow); if (o.hands !== 0) p.hands(0, SKIN); };
+const basics = (p, o) => { p.fw = o.fw; p.fl = o.fl; if (o.teeth) { const sm = o.smile || 0; p.head((x0, y, z) => { const x = abs(x0), my = mouthY(x, sm, o.arc) - 0.0005 + (o.teethUp || 0); return smax(ell(x, y, z, 0, my - (o.open || 0) * 0.003, 0.066 + (o.arc ? 0.0035 : 0), (0.0235 + sm * 0.005) * (o.mw || 1), 0.0062 * (o.teethH || 1), 0.0172), my - 0.0065 * (o.teethH || 1) - y, 0.001); }, FIX, [238, 234, 226], 0.0042, [-0.06, 1.56, 0.06], [0.06, 1.66, 0.14]); } if (o.tongue) p.head((x0, y, z) => ell(abs(x0), y, z, 0, -0.077, 0.076, 0.0135, 0.007, 0.02), FIX, [196, 82, 88], 0.005, [-0.05, 1.53, 0.05], [0.05, 1.66, 0.15]); p.head(faceF(o), SKIN, facePaint(o)); p.eyes(o.iris ?? 0x4a2f1c, p.hb < 0.02 ? 22 : 8, o.glint); if (!o.ownBrow) p.brows(o.browT ?? 1, o.ang, o.darkBrow); if (o.hands !== 0) p.hands(0, SKIN); };
 const shoes = (p, c = 0x17181d, s = 0xdfe3ea) => { p.body(shoeF, FIX, hex(c), p.hb * 0.9, [-0.2, -0.02, -0.14], [0.2, 0.2, 0.23]); p.body(soleF, FIX, hex(s), p.hb * 0.8, [-0.2, -0.02, -0.14], [0.2, 0.06, 0.23]); };
 const tube = (pts, r, n = 40, m = 8) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), n, r, m);
 const boxg = (w, h, d, x, y, z, rx = 0, ry = 0) => { const g = new THREE.BoxGeometry(w, h, d); g.rotateX(rx); g.rotateY(ry); g.translate(x, y, z); return g; };
@@ -178,16 +182,25 @@ function suit(p, w, tie, bow, fem = 0) {
   p.body(pantsF({ loose: 0.014 }), LEGS); shoes(p, 0x121216, 0x1d1d22);
 }
 
-const D = { hero: [0.0155, 0.0056, 0.0085], crowd: [0.034, 0.0165, 0.02] };
+const D = { face: [0.0155, 0.0056, 0.0085], hero: [0.0155, 0.0056, 0.0085], crowd: [0.034, 0.0165, 0.02] };
+// Hafi: heavy straight brows, broad grin, short stubble, ribbed beanie low on the forehead, scarf and dark jacket.
+const hafi = (e) => (p) => {
+  const [lift, tilt] = e.bv || [0, 0];
+  basics(p, { jaw: 0.006, cheek: 1.6, stubble: 0.95, stubbleC: [104, 120, 144], iris: 0x33200f, ownBrow: 1, fw: 1.05, fl: 1.02, hands: 0, noseW: 1.18, nose: 1.12, smile: 1.1, open: 0.75, arc: 13, mw: 1.12, lid: 0.0052, low: 0.0042, crease: 0.75, teeth: 1, teethH: 1.35, lips: [214, 146, 136], ...e });
+  p.head((x0, y, z) => { const x = abs(x0); return smin(cap(x, y, z, [0.0135, 0.0205 + lift + tilt, 0.0915], [0.034, 0.0265 + lift, 0.087], 0.0052, 0.0062), cap(x, y, z, [0.034, 0.0265 + lift, 0.087], [0.053, 0.022 + lift - tilt * 0.6, 0.0745], 0.0056, 0.0032), 0.005) - 0.0007 * sin(x * 900 + y * 500); }, FIX, [34, 24, 20], 0.0042, [-0.09, 1.66, 0.04], [0.09, 1.75, 0.15]);
+  const T = torsoF({ puff: 0.016, quilt: 0.013, hem: 0.86, sleeve: 0.5, sl: 0.02, w: 1.03, collar: 0.02 }); p.body(T, TOP); p.body((x, y, z) => smax(hoodF(x, y, z), z - 0.02, 0.02), TOP, [215, 215, 225], 0.012, ...HB);
+  p.body(scarfF, FIX, (x, y) => hex(sin(y * 300 + x * 40) > 0.55 ? 0x4b4b55 : 0x32323b), 0.0095, ...SB); p.body(pantsF({ loose: 0.014 }), LEGS); shoes(p, 0x15161b, 0xd5dae4); p.hands(0.004, FIX, hex(0x16171c));
+  const low = (f) => (x, y, z) => f(x, (y - 0.0085 > 0.07 ? 0.07 + (y - 0.0785) * 1.28 : y - 0.0085), z), rib = (x, z) => hex(sin(Math.atan2(x, z) * 64) > -0.35 ? 0x3b3843 : 0x211f27);
+  p.head(low(beanieF), FIX, (x, y, z) => rib(x, z)); p.head(low(cuffF), FIX, (x, y, z) => rib(x, z)); p.head(hair.short({ t: 0.004, top: 0, hi: -0.004 }), HAIR); zip(p, 0.9, 1.4, 0x9aa1b2, T);
+  const c = hp([0, 0.0645, 0.1035]), at3 = (w, h, x, y) => p.geo(boxg(w, h, 0.003, c[0] + x, c[1] + y, c[2] + 0.0065), FIX, hex(0xb9bcc6), onHead); p.geo(boxg(0.05, 0.034, 0.006, c[0], c[1], c[2] + 0.003), FIX, hex(0x0d0e13), onHead);
+  at3(0.003, 0.012, 0, -0.005); at3(0.02, 0.003, 0, -0.011); at3(0.026, 0.006, 0, 0.005); at3(0.016, 0.005, 0, 0.0095); // little tree patch
+};
 const list = {
   // ---- the crew, after the game's own poster art
-  hafi: ['hero', (p) => {
-    basics(p, { jaw: 0.001, smile: 1.05, open: 0.55, teeth: 1, cheek: 1.2, stubble: 0.85, stubbleC: [134, 112, 106], iris: 0x3b2415, browT: 1.5, ang: 0, lid: 0.0062, low: 0.0046, fw: 0.98, fl: 1.07, hands: 0, lips: [205, 112, 108] });
-    const T = torsoF({ puff: 0.016, quilt: 0.013, hem: 0.86, sleeve: 0.5, sl: 0.02, w: 1.03, collar: 0.02 }); p.body(T, TOP); p.body(hoodF, TOP, [215, 215, 225], 0.012, ...HB);
-    p.body(scarfF, FIX, (x, y) => hex(sin(y * 300 + x * 40) > 0.55 ? 0x55555f : 0x3a3a44), 0.0095, ...SB); p.body(pantsF({ loose: 0.014 }), LEGS); shoes(p, 0x15161b, 0xd5dae4); p.hands(0.004, FIX, hex(0x16171c));
-    p.head(beanieF, FIX, hex(0x2a2931)); p.head(cuffF, FIX, hex(0x35333d)); p.head(hair.short({ t: 0.005, top: 0, hi: -0.004 }), HAIR); zip(p, 0.9, 1.4, 0x9aa1b2, T);
-    const c = hp([0, 0.055, 0.103]); p.geo(boxg(0.052, 0.034, 0.006, c[0], c[1], c[2] + 0.003), FIX, hex(0x0d0e13), onHead);
-  }],
+  hafi: ['hero', hafi({})],
+  hafi_yell: ['face', hafi({ smile: 0.35, open: 2.1, arc: 6, mw: 0.95, lid: 0.0085, bv: [0.004, 0.0], tongue: 1 })],
+  hafi_hurt: ['face', hafi({ smile: -0.7, open: 0.9, arc: 9, mw: 0.95, lid: -0.002, low: 0.0005, bv: [0.003, -0.005], crease: 0.8, glint: false })],
+  hafi_win: ['face', hafi({ smile: 1.35, open: 1.6, arc: 14, mw: 1.15, lid: 0.0032, low: 0.0022, bv: [0.003, 0.002], crease: 1 })],
   pei: ['hero', (p) => {
     basics(p, { jaw: 0.009, smile: 0.3, stubble: 0.75, stubbleC: [150, 136, 132], iris: 0x5c6a70, browT: 1.35, ang: 0.35, lid: 0.0052, low: 0.0056, nose: 1.1, noseW: 1.12, fw: 1.07, fl: 1.04, fat: 0.35 }); p.head(hair.fade({ top: 0.019, hi: 0.004 }), HAIR);
     p.body(torsoF({ hem: 0.93, sleeve: 0.51, sl: 0.013, w: 1.05 }), TOP, (x, y, z) => (z > 0.05 && abs(x) < 0.075 * ss(1.0, 1.4, y) + 0.004 ? { reg: ACC, c: W3 } : W3));
@@ -250,7 +263,7 @@ function reduce(p, tris) {
   const map = new Map(), v = [], I = Array.from(out, (i) => { let q = map.get(i); if (q === undefined) { q = v.length; map.set(i, q); v.push(p.v[i]); } return q; });
   return { name: p.name, v, I };
 }
-const LODS = { hero: [36000, 9000], crowd: [6000, 1500] };
+const LODS = { face: [24000, 8000], hero: [36000, 9000], crowd: [6000, 1500] };
 
 // ---- file layout per vertex (24 bytes): pos i16x3 (1/10000 m) + pad, normal i8x3 + ao, rgb + region, bone x4, weight x4
 function encode(p) {

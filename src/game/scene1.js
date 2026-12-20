@@ -20,6 +20,12 @@ function stageDraw(){
 }
 
 // ---- crew
+// Expression for the moment: shouting, hurt or grinning. Falls back to the everyday face until that sculpt has loaded.
+const moods=['hafi_yell','hafi_hurt','hafi_win'];let ouch=-9,lastHp=0;
+function feeling(){
+ if(chapter>3&&race){if(race.hp<lastHp)ouch=sim;lastHp=race.hp}
+ return selfie||state==='done'&&won?'win':sim-ouch<.8&&sim>=ouch?'hurt':ring>.05&&chapter<3?'yell':''
+}
 function actor(o,hero=false){
  let {id,x,z,dir:r,ph:t,run:m}=o,y=ground(z)+(o.jump||0)+(o.lift||0),s=hero?1.06:[1,1.02,1.05,1.03,1.05,1.0][id];
  if(!hero&&!visible(x,y+1,z,1.52))return;
@@ -33,8 +39,8 @@ function actor(o,hero=false){
  if(hero&&o.swing>0){let q=o.swing;pose.aL[0]=-.4-2.5*sin(q*PI*.9);pose.aL[3]=-.3-1.1*q;pose.twist=.45*(1-2*q);pose.lean+=.12}
  if(hero&&ring>.05&&chapter<3){pose.aL[0]=-1.9;pose.aL[3]=-1.9;pose.aL[2]=-.4;pose.hp=-.12}
  if((o.lift||0)>.05){pose.tilt=-.75;pose.aL[0]=-2.2;pose.lR[0]=-.9;pose.lL[0]=-.5}
- if(selfie&&hero){pose.hy=0;pose.hp=-.04;pose.aL[0]=-1.35;pose.aL[3]=-.35;pose.aL[1]=.35}
- person(cast[id],LOOK[cast[id]],x,y,z,r,s,hero?0:-1);
+ if(selfie&&hero){E.light(x+.75*sin(r),z+.75*cos(r),1.7,1.7,150,122,98);E.light(x,z,1.2,1.2,90,74,62);pose.hy=0;pose.hp=-.04;pose.aL[0]=-1.35;pose.aL[3]=-.35;pose.aL[1]=.35}
+ person(hero?Folk.mien(cast[id],feeling()):cast[id],LOOK[cast[id]],x,y,z,r,s,hero?0:-1);
  if(carry){let [u,v,d]=hand.R;if(chapter===2&&carrying)banner(u,v-.62,d,2.3,r+.35,1);else City.cloth(u,v-.62,d,2.15,r+.35,'golani',1.18,1.5)}
  blob(x,z,.72,62);
  if(!hero){let [u,v,d]=project(x,y+2.2,z);if(d>.7)labels.push([u,v,names[id],d])}

@@ -36,6 +36,9 @@ export function loadPeople(names) {
     });
   }));
 }
+// Caricature: the crew carry big heads. Faces with another expression are separate sculpts named type_mood.
+const HEADS = { hafi: 1.62 };
+export const mien = (type, mood) => (mood && types[type + '_' + mood] ? type + '_' + mood : type);
 export const room = () => N - slots;
 export const hasPerson = (n) => !!types[n];
 onBegin(() => { slots = 0; for (const t of Object.values(types)) for (const l of t) l.n = 0; });
@@ -47,7 +50,7 @@ onEnd(() => {
 // ---------- colours per person: skin, top, legs, hair, accent
 const c3 = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255].map((v) => Math.pow(v / 255, 2.2)), pal = (...a) => a.flatMap((h) => [...c3(h), 1]);
 export const LOOK = {
-  hafi: pal(0xe0a57c, 0x33343f, 0x3a4a78, 0x1c1512, 0x888888), pei: pal(0xe3a884, 0x25252b, 0x33415c, 0x241a16, 0xc99d62), dayag: pal(0xe9b08c, 0x6ba6dd, 0x5f98cf, 0x5c3a20, 0xffffff), khvid: pal(0xe0a888, 0x232b44, 0x2f3a52, 0x4c4644, 0x888888),
+  hafi: pal(0xe0a57c, 0x2b2c34, 0x2b3550, 0x1c1512, 0x888888), pei: pal(0xe3a884, 0x25252b, 0x33415c, 0x241a16, 0xc99d62), dayag: pal(0xe9b08c, 0x6ba6dd, 0x5f98cf, 0x5c3a20, 0xffffff), khvid: pal(0xe0a888, 0x232b44, 0x2f3a52, 0x4c4644, 0x888888),
   yohai: pal(0xe2a67d, 0xf0691c, 0xe8641c, 0xffbc24, 0x21408c), seffif: pal(0xdca27e, 0x26262c, 0x44536c, 0x3b2417, 0x888888),
   orator: pal(0xe6ab86, 0x1f2a48, 0x1b2540, 0x6a625c, 0xffffff), champ: pal(0xd8a27c, 0x1b1c22, 0x191a20, 0x3f3a37, 0xffffff), host: pal(0xe8b08c, 0x3a3f4b, 0x343945, 0x211814, 0xffffff), president: pal(0xe6ac8c, 0x18233f, 0x151f38, 0xdad7d0, 0xffffff), judge: pal(0xf0bd9c, 0x2a2c36, 0x24262f, 0x2c1e17, 0xffffff),
 };
@@ -88,7 +91,7 @@ export function person(type, look, x, y, z, yaw, s = 1, lod = -1, hit = 0, hr = 
   px = x; py = y; pz = Z; step(R0, 0, 0.95 - P.drop, 0, s); put(o, 0, A, px, py, pz, 0, 0.95, 0, s); const hx = px, hy = py, hz = pz;
   step(A, 0, 0.11, 0, s); mul(t3, R0, rx(t1, P.lean * 0.5)); mul(B, t3, ry(t1, P.twist * 0.5)); put(o, 1, B, px, py, pz, 0, 1.06, 0, s);
   step(B, 0, 0.18, 0, s); mul(t3, R0, rx(t1, P.lean)); mul(B, t3, ry(t1, P.twist)); mul(C, B, rz(t2, P.side)); put(o, 2, C, px, py, pz, 0, 1.24, 0, s); const cx = px, cy = py, cz = pz;
-  step(C, 0, 0.26, -0.01, s); mul(t3, R0, ry(t1, P.hy + P.twist * 0.3)); mul(B, t3, rx(t2, P.hp + P.lean * 0.25)); mul(D, B, rz(t1, P.hr)); put(o, 3, D, px, py, pz, 0, 1.5, -0.01, s); hand.head[0] = px; hand.head[1] = py + 0.2 * s; hand.head[2] = -pz;
+  step(C, 0, 0.26, -0.01, s); mul(t3, R0, ry(t1, P.hy + P.twist * 0.3)); mul(B, t3, rx(t2, P.hp + P.lean * 0.25)); mul(D, B, rz(t1, P.hr)); const hs = s * (HEADS[type.split('_')[0]] || 1); put(o, 3, D, px, py, pz, 0, 1.5, -0.01, hs); hand.head[0] = px; hand.head[1] = py + 0.2 * hs; hand.head[2] = -pz;
   for (const m of [1, -1]) { // +1 = model left = game left
     const a = m > 0 ? P.aL : P.aR, b = m > 0 ? 4 : 7, AL = m > 0 ? DL : DR; px = cx; py = cy; pz = cz; step(C, 0.185 * m, 0.18, 0, s);
     mul(t3, C, rx(t1, a[0])); mul(B, t3, rz(t2, a[1] * m)); mul(E, B, AL); put(o, b, E, px, py, pz, 0.185 * m, 1.42, 0, s); step(E, (EX - 0.185) * m, EY - 1.42, 0, s);

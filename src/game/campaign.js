@@ -47,8 +47,9 @@ function syncCampaign(){
  }
  for(let [i,id] of controls.entries())if(!$(id).hidden){$(id).querySelector('i').style.width=cap(cooldown[i]/([0,0,0,[.3,.5,.84,1.9,1.16],[2.5,0,1.1],[4,0,1]][chapter][i]||1))*100+'%';$(id).style.opacity=cooldown[i]>0?'.64':'1'}
 }
-function endGame(won){
- state='done';leaveRadio();stopFX();cancelTalk();let win=won??(chapter===1?score>=threshold:captures>redScore);
+let won=false;
+function endGame(res){
+ state='done';leaveRadio();stopFX();cancelTalk();let win=won=res??(chapter===1?score>=threshold:captures>redScore);
  let saved='hafi_best'+chapter;best=score;
  if(win){opened=max(opened,min(5,chapter+1));unlocked=true}
  try{best=max(score,+localStorage.getItem(saved)||0);localStorage.setItem(saved,best);localStorage.setItem('hafi_chapter',opened);if(unlocked)localStorage.setItem('hafi_open','yes')}catch{}

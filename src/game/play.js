@@ -261,7 +261,7 @@ pad.onpointermove=e=>{if(pad.hasPointerCapture(e.pointerId))drag(e)};
 pad.onlostpointercapture=()=>{stick=[0,0];pad.firstElementChild.style.transform='none'};
 controls.forEach((s,i)=>$(s).onclick=()=>act(i));
 // Loads what a chapter needs. The crew and the crowd come first, arena rivals only with the arena.
-const crewReady=Folk.loadPeople(baseCast);
+const crewReady=Folk.loadPeople(baseCast);crewReady.then(()=>Folk.loadPeople(moods));
 async function ready(n){await crewReady;worldOf(n);if(n===3)await Folk.loadPeople([cast[6+rival]]);E.R.compile(E.scene,E.cam)}
 let pace=16,calm=0;
 function drawFrame(){render()}
