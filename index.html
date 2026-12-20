@@ -1,0 +1,53 @@
+<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>HAFI IN AYALON • מקפלן לאיילון</title><meta name="theme-color" content="#0a1022"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="apple-touch-icon" href="./icon192.png"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.png">  <script type="module" crossorigin src="./assets/index-DUgerirz.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DOzSytDe.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="people" viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0 1 16 0M16 4q7 4 0 8m2 2q4 2 4 6"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="time" viewBox="0 0 24 24"><circle cx="12" cy="13" r="9"/><path d="M12 8v5l3 2M9 1h6"/></symbol>
+<symbol id="stone" viewBox="0 0 24 24"><path d="M3 17l4-9 6-3 6 3 3 9-3 3H6zm0 0 8 1 2-6-6-4m6 4 6-4"/></symbol>
+<symbol id="flame" viewBox="0 0 24 24"><path d="M11 22C-1 19 5 9 8 8q0 4 2 4C14 7 11 4 10 2c9 3 13 17 4 20q3-4-1-8-5 6-2 8Z"/></symbol>
+<symbol id="help" viewBox="0 0 24 24"><path d="M7 7a5 5 0 1 1 8 4q-3 2-3 4M12 19v1" stroke-width="2.7"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 3l14 9-14 9Z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+<symbol id="cloud" viewBox="0 0 24 24"><path d="M6 20a5 5 0 0 1 0-10 6 6 0 0 1 12 0 5 5 0 0 1 0 10zM8 14q6 3 7-3"/></symbol><symbol id="burst" viewBox="0 0 24 24"><path d="M12 1l2 7 7-4-4 7 6 3-8 1 1 7-5-5-7 4 3-7-6-4 8-1z"/></symbol><symbol id="dash" viewBox="0 0 24 24"><path d="M13 1L4 14h7l-1 9 10-14h-8z"/></symbol></defs></svg>
+<canvas id="gl"></canvas><canvas id="scene" aria-label="משחק תלת ממדי מקפלן לאיילון"></canvas>
+<div id="splash">
+<div id="poster"></div><div class="veil"></div><div id="cinders"></div>
+<main dir="ltr">
+<div class="wordmark" aria-label="HAFI IN AYALON">
+<svg viewBox="0 0 550 326" class="title" aria-hidden="true">
+<defs><filter id="rough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".07 .55" numOctaves="3" seed="11" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
+<pattern id="cuts" width="117" height="81" patternUnits="userSpaceOnUse"><path d="M-1 7l35-2-32 3M6 23l8 .5-7 .8M20 42l66-3-26 2M33 70l20-2-3 2M94 12l6-2 1 3M17 48l2-2 5 2M74 72l13-.5-9 1M100 36l11-1-2 1.5M74 24l1 1-1 1M2 58l8-.5-2 2" fill="#141929"/></pattern>
+<g id="typeface" font-family="Condensed" stroke-linejoin="round" font-weight="700"><text x="18" y="161" font-size="220" textLength="351" lengthAdjust="spacingAndGlyphs" stroke-width="9">HAFI</text><text x="13" y="308" font-size="178" textLength="511" lengthAdjust="spacingAndGlyphs" stroke-width="9">AYALON</text></g>
+</defs>
+<g transform="translate(29,0) skewX(-7)" filter="url(#rough)">
+<use href="#typeface" transform="translate(4 8)" fill="#080e1c" stroke="#080e1c" stroke-width="16"/>
+<text x="18" y="161" font-family="Condensed" font-size="220" textLength="351" lengthAdjust="spacingAndGlyphs" fill="#fff6da" stroke="#fff6da" stroke-width="9" stroke-linejoin="round">HAFI</text>
+<text x="13" y="308" font-family="Condensed" font-size="178" textLength="511" lengthAdjust="spacingAndGlyphs" fill="#ffca29" stroke="#ffca29" stroke-width="9" stroke-linejoin="round">AYALON</text>
+<use href="#typeface" fill="url(#cuts)" opacity=".44"/>
+<g transform="translate(383 92) rotate(-5)"><path fill="#ff4925" d="M1 4L138 0l-11 8 17 3-9 8 4 29-12 5 13 5-37 3L-7 66l11-8-10-2 12-9L0 35 7 21 -4 18 10 13-9 11Z"/><text x="41" y="53" font-family="Condensed" fill="#0b1222" stroke="#0b1222" stroke-width="3" font-size="65">IN</text></g></g></svg></div>
+<div class="startrow"><button class="primary" id="start"><svg><use href="#play"/></svg>START</button><button id="chapters" class="outline" dir="rtl"><svg viewBox="0 0 24 24"><path d="M3 5h2m4 0h12M3 12h2m4 0h12M3 19h2m4 0h12"/></svg>בחירת פרק</button></div>
+</main>
+<button id="ch2" hidden>CHAPTER 2</button><div class="info" dir="rtl">משחק ארקייד בדיוני <i></i> <button id="manual">איך משחקים?</button><i></i><button id="gallery">גלריה</button><i></i><button id="studio">סאונד</button></div>
+</div>
+<section id="loading" hidden><div id="slides"></div><div class="shade"></div><div id="loadText"><b id="numCh"></b><h1 id="loadName"></h1><p id="goal"></p><div class="track"><div id="progress"></div></div></div><button class="black" id="skip">דילוג</button></section><section id="hud" hidden>
+<div class="stats"><button class="face f0" id="closeup" aria-label="מבט מקרוב על חפי" title="V"></button><div><small>ניקוד</small><b id="score">0</b></div><div class="timer"><svg><use href="#time"/></svg><b id="timer">02:00</b></div></div>
+<div class="mission"><strong id="zone">קפלן</strong><span id="job">עברו בהמון ועקבו אחרי הסימון הצהוב</span></div>
+<div id="target"></div><canvas id="map" width="260" height="206"></canvas>
+<div id="warning" hidden></div><div id="meters" hidden></div><div id="feed" role="status"></div>
+<button id="squad" class="black"><svg><use href="#people"/></svg><span>חברים</span><b id="count">0/5</b><kbd>F</kbd></button>
+<div id="tray" hidden></div>
+<div id="joy"><b></b></div>
+<div class="actions"><button id="rock" class="black"><svg><use href="#stone"/></svg>אבן <kbd>Q</kbd><i></i></button><button id="fire" class="black"><svg><use href="#flame"/></svg>מדורה <kbd>E</kbd><i></i></button><button id="cracker" class="black"><svg><use href="#burst"/></svg>חזיז <kbd>R</kbd><i></i></button><button id="fog" class="black"><svg><use href="#cloud"/></svg>עשן <kbd>G</kbd><i></i></button><button id="blast" class="black"><svg><use href="#sound"/></svg>מגפון <kbd>Space</kbd><i></i></button></div>
+<section id="padUI" hidden><div id="padTitle"><b>כיוון הזיקוק</b><span>גררו על המסך או כוונו בחצים</span></div><div id="padButtons"><button id="shootSky" class="primary"><svg><use href="#burst"/></svg>שיגור <kbd>R</kbd></button><button id="backSky" class="black">ביטול</button></div></section>
+<div id="hint">תנועה <kbd>WASD</kbd> ריצה <kbd>Shift</kbd> מבט בגרירה</div>
+</section>
+<div id="tune" dir="ltr" hidden><i></i><div><small>AYALON FM</small><strong id="tuneName"></strong></div></div>
+<nav><button id="nextSong" aria-label="השיר הבא" hidden><svg viewBox="0 0 24 24"><path d="M9 17V5L20 3v12M9 9l11-2"/><ellipse cx="5.8" cy="17.8" rx="3.1" ry="2.3" fill="currentColor"/><ellipse cx="16.8" cy="15.4" rx="3.1" ry="2.3" fill="currentColor"/></svg></button><button id="pauseGame" aria-label="השהיה" hidden><svg><use href="#pause"/></svg></button><button id="audio" aria-label="השתקה"><svg><use href="#sound"/></svg></button><button id="full" aria-label="מסך מלא"><svg><use href="#expand"/></svg></button></nav><button hidden class="black" id="resumeAudio"><svg><use href="#sound"/></svg>לחצו לחידוש השמע</button>
+<section id="ending" hidden><div><b>HAFI IN AYALON   /   05</b><h1>הצלחת במשימה!</h1><p>ממשלת השמאל נפלה.<br>ממשלת הימין חזרה לשלטון.</p><small>סוף הסיפור הבדיוני</small><button class="primary">לתפריט</button></div></section>
+<input type="file" id="localTrack" hidden accept="audio/*"><dialog id="panel"><div id="content"></div><div id="buttons"></div></dialog></body></html>
