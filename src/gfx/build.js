@@ -53,11 +53,11 @@ export const facade = night(new THREE.MeshStandardMaterial({ vertexColors: true,
     .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=fR;').replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance+=fE;'); },
 });
 export class Blocks { // buildings as prisms with metre-based coordinates on every wall
-  constructor() { this.p = []; this.n = []; this.c = []; this.f = []; this.i = []; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.f = []; this.i = []; this.walls = []; this.tops = []; }
   quad(a, b, c, d, n, col, uv, sty, win) { const k = this.p.length / 3; C.set(col); for (const v of [a, b, c, d]) this.p.push(v[0], v[1], -v[2]); for (const u of uv) { this.n.push(n[0], n[1], -n[2]); this.c.push(C.r, C.g, C.b); this.f.push(u[0], u[1], sty, win); } this.i.push(k, k + 2, k + 1, k, k + 3, k + 2); }
   prism(pts, y0, y1, sty, col, seed = Math.random()) { // pts counter-clockwise in (x, z)
     const s = sty + (2 + Math.floor((seed % 1) * 60)) / 64, n = pts.length; let u = 0;
-    for (let i = 0; i < n; i++) { const [x, z] = pts[i], [X, Z] = pts[(i + 1) % n], L = Math.hypot(X - x, Z - z), q = [(Z - z) / L, 0, -(X - x) / L]; this.quad([x, y0, z], [X, y0, Z], [X, y1, Z], [x, y1, z], q, col, [[u, 0], [u + L, 0], [u + L, y1 - y0], [u, y1 - y0]], s, 1); u += L; }
+    for (let i = 0; i < n; i++) { const [x, z] = pts[i], [X, Z] = pts[(i + 1) % n], L = Math.hypot(X - x, Z - z), q = [(Z - z) / L, 0, -(X - x) / L]; this.quad([x, y0, z], [X, y0, Z], [X, y1, Z], [x, y1, z], q, col, [[u, 0], [u + L, 0], [u + L, y1 - y0], [u, y1 - y0]], s, 1); this.walls.push({ x, z, X, Z, L, u, nx: q[0], nz: q[2], y0, y1, sty, seed }); u += L; } this.tops.push({ pts, y: y1, seed, sty });
     const k = this.p.length / 3; C.set(col); for (const [x, z] of pts) { this.p.push(x, y1, -z); this.n.push(0, 1, 0); this.c.push(C.r * 0.4, C.g * 0.4, C.b * 0.4); this.f.push(0, 50, 0, 0); } for (let i = 1; i < n - 1; i++) this.i.push(k, k + i, k + i + 1); return this;
   }
   box(x, z, w, d, y0, y1, sty, col, seed) { return this.prism([[x - w / 2, z - d / 2], [x + w / 2, z - d / 2], [x + w / 2, z + d / 2], [x - w / 2, z + d / 2]], y0, y1, sty, col, seed); }

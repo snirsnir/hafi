@@ -42,8 +42,8 @@ export function night(mat, { lamp = 1, rim = 1, ground = false, vert, frag, unif
        #include <project_vertex>`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + COMMON + head)
       .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-       { vec3 nW=inverseTransformDirection(normal,viewMatrix); vec4 L=lmAt(vWP.xz${ground ? '' : '+nW.xz*.8'}); float up=${ground ? '1.' : 'mix(.5,1.,nW.y*.5+.5)*exp(-max(0.,vWP.y-uLMr.w-2.4)*.16)'};
-         reflectedLight.indirectDiffuse*=uAmb; reflectedLight.indirectDiffuse+=max(L.rgb,0.)*diffuseColor.rgb*up*${lamp.toFixed(2)};
+       { vec3 nW=inverseTransformDirection(normal,viewMatrix); vec4 L=lmAt(vWP.xz${ground ? '' : '+nW.xz*.8'}); float up=${ground ? '1.' : 'mix(.55,1.,nW.y*.5+.5)*(.7*exp(-max(0.,vWP.y-uLMr.w-2.4)*.13)+.3*exp(-max(0.,vWP.y-uLMr.w-2.4)*.035))'};
+         reflectedLight.indirectDiffuse*=uAmb;${ground ? '' : ' reflectedLight.indirectDiffuse+=diffuseColor.rgb*mix(vec3(.13,.09,.12),vec3(.11,.14,.27),nW.y*.5+.5)*smoothstep(2.,9.,vWP.y-uLMr.w);'} reflectedLight.indirectDiffuse+=max(L.rgb,0.)*diffuseColor.rgb*up*${lamp.toFixed(2)};
          ${ground ? 'float occ=clamp(1.-L.a,.18,1.); reflectedLight.indirectDiffuse*=occ; reflectedLight.directDiffuse*=mix(occ,1.,.4);' : `vec3 vv=normalize(vViewPosition); float fr=pow(1.-clamp(dot(normal,vv),0.,1.),3.5); reflectedLight.indirectSpecular+=fr*uRim*${rim.toFixed(2)}*(lmAt(vWP.xz+nW.xz*3.).rgb*.55+vec3(.05,.08,.17))*(.35+diffuseColor.rgb);`} }`)
       .replace('#include <fog_fragment>', '').replace('#include <opaque_fragment>', '#include <opaque_fragment>\n gl_FragColor.rgb=haze(gl_FragColor.rgb,vWP);');
     vert?.(s); frag?.(s);

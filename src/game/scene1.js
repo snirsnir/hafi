@@ -145,16 +145,9 @@ function drawRoad(){
 }
 
 // ---- water cannon
-const truckPool=new Kit.Pool(Kit.kit(k=>{
- k.rbox(0,1.5,.6,2.5,1.75,4.7,.16,0xdfe6ef,.35,.15);k.rbox(0,1.55,-2.35,2.5,2.0,1.5,.22,0xeef3f9,.3,.15);k.rbox(0,1.95,-3.03,2.2,.9,.2,.08,0x0a111c,.07,.1);k.box(0,.62,0,2.4,.4,6.1,0x151820,.8);
- k.rbox(0,.75,-3.2,2.6,.5,.3,.1,0x20252f,.5,.4);for(let i=-4;i<5;i++)k.rod(i*.28,.55,-3.36,i*.28,1.35,-3.36,.03,0x2c323e,.4,.8);
- k.rod(0,2.45,-.9,0,2.45,2.5,.75,0x9fb2c8,.35,.5,0,22);k.rod(0,2.4,-1.3,0,3.0,-1.3,.34,0x2b3342,.4,.7,0,16);
- for(let q of [-1,1]){k.box(1.262*q,1.5,.6,.02,.42,4.5,0x1642b4,.35);k.box(1.268*q,1.2,.6,.02,.07,4.5,0xf5d21f,.35,0,.5);k.rbox(1.2*q,2.0,-2.35,.14,.75,.95,.05,0x0a111c,.07,.1);k.rbox(.95*q,1.05,-3.14,.42,.2,.1,.04,0xfff3da,.2,0,9);k.rbox(1.43*q,2.0,-2.95,.14,.5,.12,.05,0x14171e,.5);k.rbox(.72*q,2.66,-2.4,.7,.16,.34,.06,q>0?0x2a66ff:0xff2a1c,.3,0,5);
-  for(let z of [-2.2,1.1,2.35]){k.rod(.9*q,.52,z,1.24*q,.52,z,.52,0x0b0c10,.9,0,0,24);k.rod(1.2*q,.52,z,1.27*q,.52,z,.28,0x7f8897,.35,.8,0,16)}
-  k.fence(1.15*q,2.35,-.8,1.15*q,2.35,2.8)}
-},{geo:true}),E.uber,24),policeSign=new Kit.Pool(new THREE.PlaneGeometry(1.5,.36),E.night(new THREE.MeshStandardMaterial({map:Kit.canvasTex(400,96,(g,W,H)=>{g.fillStyle='#1642b4';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 78px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('משטרה',W/2,H/2+4)}),roughness:.4}),{key:'sign'}),24);
+const truckPool=new Props.PropPool('cannon',{cap:24,near:15}),policeSign=new Kit.Pool(new THREE.PlaneGeometry(1.5,.36),E.night(new THREE.MeshStandardMaterial({map:Kit.canvasTex(400,96,(g,W,H)=>{g.fillStyle='#1642b4';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font='900 78px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('משטרה',W/2,H/2+4)}),roughness:.4}),{key:'sign'}),24);
 function cannon(x,z,rot,aim,pitch=0){
- let a=rot||0,c=cos(a),s=sin(a);truckPool.add(x,0,z,a);let f=-3.46;policeSign.add(x+f*s,1.28,z+f*c,a);
+ let a=rot||0,c=cos(a),s=sin(a);truckPool.add(x,0,z,a+PI);let f=-3.46;policeSign.add(x+f*s,1.28,z+f*c,a);
  let q=sin(sim*14)>0?1:-1;for(let k of [-1,1])if(k===q)glow(x+k*.72*c-2.4*s,2.85,z-2.4*c-k*.72*s,4,k>0?'50,110,255':'255,44,24',.9);
  light(x,z,9,9,q>0?10:130,q>0?40:14,q>0?180:8);E.light(x,z,abs(s)>.7?3.4:1.5,abs(s)>.7?1.5:3.4,-75,0,0);
  for(let k of [-1,1])glow(x+.95*k*c-3.2*s,1.05,z-3.2*c-k*.95*s,1.6,'255,240,214',.5)

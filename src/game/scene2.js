@@ -171,7 +171,7 @@ function drawAir(){
  let r=race,H=Sets.chopper();
  for(let o of r.air||[]){
   let {x,y,z,a,t,length,climb,X,Z}=chopperPos(o);if(t<0||t>9.14)continue;
-  let c=cos(a),s=sin(a),tilt=.1*sin(t*1.5);H.body.add(x,y,z,a,1,tilt);H.blades.add(x,y+1.45,z,sim*31);H.disc.add(x,y+1.46,z);H.tail.add(x+5.3*s,y+.95,z+5.3*c,a,1,sim*47);
+  let c=cos(a),s=sin(a),tilt=.1*sin(t*1.5);H.body.add(x,y,z,a+PI,1,-tilt);H.blades.add(x,y+1.45,z,sim*31);H.disc.add(x,y+1.46,z);H.tail.add(x+5.25*s,y+.72,z+5.25*c,a+PI,1,sim*47);
   let on=sin(sim*15)>.1;glow(x+1.08*c,y-.1,z-1.08*s,1.9,on?'31,106,255':'255,49,33',.95);glow(x-1.08*c,y-.1,z+1.08*s,1.9,on?'255,49,33':'31,106,255',.95);
   let gx=player.x,gz=player.z+4;light(gx,gz,4.5,4.5,120,130,150);glow(x,y-.95,z-1.2,2.4,'226,240,255',.8);for(let i=0;i<5;i++){let u=i/5,v=(i+1)/5;E.streak(x+(gx-x)*u,(y-1)*(1-u),z-1.2+(gz-z+1.2)*u,x+(gx-x)*v,(y-1)*(1-v),z-1.2+(gz-z+1.2)*v,.25+1.5*u,.05,.06,.08,.8)}
   let ladder=(h,q)=>[X+.13*sin(3.4*t)*h+q*.2,y-.6-h,Z-.25*h];

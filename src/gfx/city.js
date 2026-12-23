@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { scene, R, U, night, uber, onBegin, onEnd, cam, tier, light, glow, spark } from './engine.js';
 import { Kit, kit, Pool, Blocks, canvasTex, instances } from './build.js';
 import { meshSDF, smin, smax, ell, cap } from './sdf.js';
+import { PropPool, place } from './props.js';
 
 let sd = 77; export const rnd = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296);
 const sin = Math.sin, cos = Math.cos, PI = Math.PI;
@@ -43,30 +44,28 @@ const PALM = palmGeo(22, tier.name === 'high' ? 20 : 12);
 export const palms = (list, cast = true) => { const g = new THREE.Group(); g.add(instances(PALM[0], uber, list, cast), instances(PALM[1], leafMat, list, cast)); return g; };
 export class Palms { constructor(cap) { this.a = new Pool(PALM[0], uber, cap); this.b = new Pool(PALM[1], leafMat, cap); } add(...a) { this.a.add(...a); this.b.add(...a); } }
 
-// ---------- street lamps: pole, arm, warm head
-export const lampGeo = kit((k) => { k.rod(0, 0, 0, 0, 0.5, 0, 0.13, 0x3a4152, 0.5, 0.7); k.rod(0, 0.4, 0, 0, 5.7, 0, 0.075, 0x4a5368, 0.45, 0.7, 0, 8, 0.05); k.path([[0, 5.6, 0], [0.08, 6.1, 0], [0.5, 6.35, 0], [1.1, 6.33, 0]], 0.045, 0x4a5368); k.rbox(1.35, 6.3, 0, 0.78, 0.1, 0.3, 0.05, 0x2c3344, 0.4, 0.6); k.box(1.36, 6.24, 0, 0.62, 0.03, 0.2, 0xffd39a, 0.5, 0, 14); }, { geo: true });
-
 // ---------- cars
-function loft(k, rows, col, r, m) { // rows of [x, y, z] rings (half sections), mirrored, smooth shaded
-  const P = [], I = [], n = rows[0].length; for (const s of [1, -1]) { const b = P.length / 3; for (const row of rows) for (const [x, y, z] of row) P.push(x * s, y, -z); for (let i = 0; i < rows.length - 1; i++) for (let j = 0; j < n - 1; j++) { const a = b + i * n + j, c = a + n; if (s > 0) I.push(a, c, a + 1, a + 1, c, c + 1); else I.push(a, a + 1, c, a + 1, c + 1, c); } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); const N = g.attributes.normal; // outward check
-  let v = 0; for (let i = 0; i < N.count; i++) v += N.getX(i) * P[i * 3] + N.getY(i) * (P[i * 3 + 1] - 0.6); if (v < 0) { for (let i = 0; i < I.length; i += 3) { const t = I[i]; I[i] = I[i + 1]; I[i + 1] = t; } g.setIndex(I); g.computeVertexNormals(); } k.geo(g, col, r, m); }
-const lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-export function car(k, col, { suv = 0, police = 0 } = {}) {
-  const L = 2.16, H = 1.4 + suv * 0.24, hood = (z) => lerp(0.79, 0.93 + suv * 0.06, ss(2.2, 0.75, z)) - 0.1 * ss(-1.5, -2.25, z), hw = (z) => 0.93 - 0.1 * Math.pow(Math.abs(z) / L, 4), rows = [];
-  for (let i = 0; i <= 26; i++) { const t = (i / 26) * 2 - 1, z = L * Math.sign(t) * (1 - Math.pow(1 - Math.abs(t), 1.35)), w = hw(z), y = hood(z), e = ss(1, 0.93, Math.abs(z) / L), yb = lerp(0.36, 0.23, e), yt = lerp(y - 0.13, y, e), q = lerp(0.82, 1, e); rows.push([[0, yb, z], [(w - 0.1) * q, yb, z], [(w - 0.015) * q, yb + 0.07, z], [w * q, lerp(yb, yt, 0.45), z], [(w - 0.012) * q, lerp(yb, yt, 0.6), z], [(w - 0.035) * q, yt - 0.075, z], [(w - 0.1) * q, yt - 0.012, z], [(w - 0.3) * q, yt + 0.018, z], [0, yt + 0.03, z]]); }
-  rows.unshift(rows[0].map(([x, y, z]) => [x * 0.2, lerp(y, 0.55, 0.6), z - 0.01])); rows.push(rows[27 - 0].map(([x, y, z]) => [x * 0.2, lerp(y, 0.55, 0.6), z + 0.01])); loft(k, rows, col, 0.24, 0.35);
-  const z0 = -1.72 - suv * 0.25, z1 = 1.02, t0 = -1.0 - suv * 0.75, t1 = 0.28, by = 0.9 + suv * 0.05, ring = (f, y) => { const a = lerp(z0, t0, f), b = lerp(z1, t1, f), w = lerp(0.82, 0.635, f), p = []; for (let i = 0; i <= 16; i++) { const u = (i / 16) * PI, c = cos(u), s = sin(u), r = Math.pow(Math.pow(Math.abs(c), 5) + Math.pow(s, 5), -0.2); p.push([s * r * w, y, (a + b) / 2 - (c * r * (b - a)) / 2]); } return p; };
-  loft(k, [ring(0, by - 0.05), ring(0.35, lerp(by, H, 0.36)), ring(0.7, lerp(by, H, 0.71)), ring(0.97, H - 0.02)], 0x0b1220, 0.06, 0.1); // glass
-  const top = ring(0.95, H - 0.035); loft(k, [top, ring(1.02, H), ring(1.08, H + 0.022).map(([x, y, z]) => [x * 0.86, y, (z - (t0 + t1) / 2) * 0.88 + (t0 + t1) / 2]), top.map(() => [0, H + 0.036, (t0 + t1) / 2])], col, 0.24, 0.35);
-  const rb = ring(0, by - 0.02), rt = ring(1, H - 0.012); for (const q of [1, -1]) for (const [i, r] of [[3, 0.036], [8, 0.04], [13, 0.036]]) k.rod(rb[i][0] * q * 1.004, rb[i][1], i === 8 ? -0.3 : rb[i][2], rt[i][0] * q * 1.01, rt[i][1], i === 8 ? -0.3 : rt[i][2], r, i === 8 ? 0x0a0c12 : col, 0.3, 0.3, 0, 6);
-  for (const q of [1, -1]) { for (const z of [1.34, -1.34]) { k.rod(0.7 * q, 0.37, z, 0.936 * q, 0.37, z, 0.405, 0x050608, 0.95, 0, 0, 26); k.rod(0.74 * q, 0.335, z, 0.955 * q, 0.335, z, 0.335, 0x0b0c10, 0.85, 0, 0, 24); k.rod(0.9 * q, 0.335, z, 0.963 * q, 0.335, z, 0.215, 0x9ba4b5, 0.25, 0.9, 0, 20); for (let i = 0; i < 5; i++) { const a = (i / 5) * 2 * PI; k.box(0.966 * q, 0.335 + 0.12 * cos(a), z + 0.12 * sin(a), 0.006, 0.05, 0.05, 0x111319, 0.8); } k.rod(0.95 * q, 0.335, z, 0.972 * q, 0.335, z, 0.05, 0x22262f, 0.4, 0.5, 0, 10); }
-    k.rbox(0.64 * q, 0.655, 2.075, 0.42, 0.12, 0.12, 0.05, 0xf2f8ff, 0.2, 0, 4); k.rbox(0.66 * q, 0.72, -2.085, 0.4, 0.11, 0.1, 0.04, 0xff2012, 0.3, 0, 4.5); k.rbox(0.99 * q, 1.0, 0.72, 0.2, 0.13, 0.12, 0.05, col, 0.3, 0.3); k.box(0.925 * q, 0.72, -0.12, 0.02, 0.018, 0.14, 0xb8bfcc, 0.3, 0.8); k.box(0.93 * q, 0.62, -0.3, 0.012, 0.5, 0.012, 0x05060a, 0.9); k.box(0.93 * q, 0.62, 0.68, 0.012, 0.46, 0.012, 0x05060a, 0.9); }
-  k.rbox(0, 0.5, 2.15, 1.1, 0.16, 0.04, 0.02, 0x0c0e14, 0.5, 0.4); k.box(0, 0.335, 2.165, 0.5, 0.11, 0.02, 0xf6c22c, 0.5); k.box(0, 0.52, -2.165, 0.5, 0.11, 0.02, 0xf6c22c, 0.5); k.rbox(0, 0.3, -2.12, 1.4, 0.16, 0.08, 0.04, 0x14161d, 0.8);
-  if (police) { k.rbox(0, H + 0.1, -0.35, 1.15, 0.12, 0.3, 0.05, 0x1a2030, 0.3); for (const q of [1, -1]) { k.box(0.929 * q, 0.7, 0, 0.02, 0.2, 3.5, 0x1742c8, 0.35); k.box(0.933 * q, 0.56, 0, 0.02, 0.05, 3.5, 0xf4f7ff, 0.35, 0, 0.25); } k.box(0, 0.985, 1.3, 1.1, 0.012, 0.5, 0x1742c8, 0.3); }
+const lerp = (a, b, t) => a + (b - a) * t;
+export const CAR_COL = [0xcfd8e4, 0xc22d22, 0x1c5bb0, 0x5c6372, 0xf0a21c, 0x1b1f2a], CAR_KIND = ['sedan', 'suv', 'hatch', 'sedan', 'hatch', 'suv'];
+let carPools; export const carPool = (i) => (carPools ||= CAR_COL.map((paint, j) => new PropPool(CAR_KIND[j], { paint, cap: 40, near: 14 })))[i % 6];
+
+// ---------- facades: modelled windows, balconies and roofs on top of the painted buildings.
+// pick(wall) returns 0 = bare, 1 = dressed. Pieces line up with the window grid of the facade shader.
+const CELL = [[3.1, 3.2], [1.5, 3.5], [2.4, 3.3]], WIN = ['winA', 'winB', 'winC', 'winD', 'winE', 'winF'], BALC = [['balcA', 'balcD'], ['balcB', 'balcE'], ['balcC', 'balcF']], PLASTER = 0xcfc8ba;
+export function dress(G, b, pick, { far = 9, cast = true } = {}) {
+  const L = {}, put = (n, ...a) => (L[n] ||= []).push(a), R = (a, c, d) => { const v = Math.sin(a * 127.1 + c * 311.7 + d * 74.7) * 43758.5453; return v - Math.floor(v); };
+  for (const w of b.walls) {
+    if (!pick(w)) continue; const [cx, cy] = CELL[w.sty], step = w.sty === 1 ? 2 : 1, tx = (w.X - w.x) / w.L, tz = (w.Z - w.z) / w.L, yaw = Math.atan2(w.nx, w.nz), H = w.y1 - w.y0, seed = (w.seed % 1) * 97, kind = BALC[Math.floor(R(seed, 1, 1) * 3)], every = R(seed, 2, 2) < 0.3 ? 9 : 2 + Math.floor(R(seed, 3, 3) * 2), phase = Math.floor(R(seed, 4, 4) * every);
+    for (let i = Math.ceil(w.u / cx - 0.01); (i + step) * cx <= w.u + w.L + 0.03; i += step) { const a = (i + step / 2) * cx - w.u, x = w.x + tx * a, z = w.z + tz * a;
+      for (let j = 0; (j + 1) * cy <= H + 0.02; j++) { const y = w.y0 + j * cy, r = R(i + seed, j, 5);
+        if (w.sty === 1) put(R(seed, j, 8) < 0.3 ? 'finsB' : 'fins', x, y, z, yaw); else if (w.sty === 2) put(R(i, j, seed) < 0.25 ? 'ribbonB' : 'ribbon', x, y, z, yaw);
+        else if (((i % every) + every) % every === phase && j > 0) put(kind[r < 0.5 ? 0 : 1], x, y, z, yaw); else put(j ? WIN[Math.min(5, Math.floor(r * 6.6)) % 6] : WIN[r < 0.5 ? 0 : 1], x, y, z, yaw); } }
+    // edge of the roof and what stands behind it
+    const n = Math.max(1, Math.round(w.L / 3)), s = w.L / n / 3; for (let i = 0; i < n; i++) { const a = (i + 0.5) * (w.L / n); put('parapet', w.x + tx * a - w.nx * 0.08, w.y1, w.z + tz * a - w.nz * 0.08, yaw, s); }
+    const top = (n2, a, d, r) => put(n2, w.x + tx * a - w.nx * d, w.y1, w.z + tz * a - w.nz * d, r); if (w.L > 7) { const k = R(seed, 6, 6); top('solar', w.L * 0.25, 1.9, yaw + 0.5 * (k - 0.5)); if (k > 0.3) top('solar', w.L * 0.25 + 2.6, 2.0, yaw + 0.5 * (k - 0.5)); top(k < 0.55 ? 'roofbox' : 'hvac', w.L * 0.74, 3.6, yaw); }
+  }
+  for (const [n, l] of Object.entries(L)) place(G, n, l, { paint: PLASTER, far, cast });
 }
-export const CAR_COL = [0xcfd8e4, 0xc22d22, 0x1c5bb0, 0x5c6372, 0xd9962a, 0x262b38];
-let carPools; export const carPool = (i) => (carPools ||= CAR_COL.map((c, j) => new Pool(kit((k) => car(k, c, { suv: j % 3 === 1 ? 1 : 0 }), { geo: true }), uber, 40)))[i % 6];
 
 // ---------- mounted police: sculpted body, articulated legs
 let horseP; export function horse() {

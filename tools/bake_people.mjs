@@ -23,7 +23,14 @@ const rigid = (b) => () => [[b, 1], [0, 0], [0, 0]], onHead = rigid(B('head'));
 
 // ---- clothes and body. All symmetric unless noted.
 const ridge = (v) => abs(sin(v * Math.PI));
-const fold = (x, y, z) => 0.0035 * sin(y * 46 + sin(x * 21) * 1.8 + z * 13) + 0.002 * sin(x * 60 + y * 31 - z * 44);
+// a crease: round between the folds, pinched where the cloth turns in
+const crease = (v) => { const s = 1 - abs(sin(v)); return s * s; }, near = (v, c, r) => Math.exp(-(((v - c) / r) ** 2));
+const fold = (x0, y, z) => {
+  const x = abs(x0), s = along(x, y), arm = ss(0.19, 0.25, x), v = x0 * 7 + sin(x0 * 19 + z * 9) * 0.7;
+  const body = 0.0085 * near(y, 1.0, 0.075) * crease(y * 44 + v) + 0.006 * near(y, 1.2, 0.12) * crease(y * 24 + x * 15 + z * 8 + x0 * 3) + 0.006 * near(x, 0.17, 0.05) * near(y, 1.3, 0.09) * crease(y * 22 - x * 42 + z * 6);
+  const slv = 0.0085 * near(s, 0.28, 0.075) * crease(s * 62 + z * 16 + x0) + 0.0065 * near(s, 0.44, 0.06) * crease(s * 74 - z * 14) + 0.0045 * near(s, 0.12, 0.07) * crease(s * 40 + z * 30);
+  return body * (1 - arm) + slv * arm + 0.0016 * sin(y * 46 + sin(x0 * 21) * 1.8 + z * 13);
+};
 function torsoF({ w = 1, puff = 0, hem = 0.9, sleeve = 0.5, sl = 0.012, quilt = 0, loose = 0.012, fem = 0, collar = 0 }) {
   return (x0, y, z) => {
     const x = abs(x0); let t = ell(x, Math.max(y, 0.985), z, 0, 0.99, 0, 0.16 * (fem ? 1.04 : 1) * w, 0.15, 0.122);
@@ -45,7 +52,7 @@ const pantsF = ({ loose = 0.012, top = 1.0, end = 0.1, skirt = 0 }) => (x0, y, z
   const x = abs(x0); let t = ell(x, y, z, 0, 0.94, -0.004, 0.155, 0.11, 0.118);
   const l = smin(cap(x, y, z, [0.09, 0.9, 0], [0.098, 0.5, 0.004], 0.098, 0.066), cap(x, y, z, [0.098, 0.5, 0.004], [0.098, 0.1, -0.004], 0.066, 0.055), 0.03);
   t = smin(t, l, 0.03) - loose; if (skirt) t = smin(t, smax(len(x / 1.05, z) - 0.15 - (1 - y) * 0.22, Math.max(skirt - y, y - 0.98), 0.03), 0.03);
-  t += 0.006 * sin(y * 62 + sin(x * 30 + z * 25) * 2) * (ss(0.36, 0.14, y) + 0.5 * Math.exp(-(((y - 0.52) / 0.07) ** 2)) + 0.16);
+  t += 0.0105 * crease(y * 40 + sin(x * 26 + z * 22) * 1.3 + x0) * ss(0.36, 0.14, y) + 0.008 * near(y, 0.5, 0.075) * crease(y * 46 + z * 14 - x * 9) + 0.007 * near(y, 0.86, 0.07) * crease(y * 34 + x * 40 - z * 6) + 0.0015 * sin(y * 62 + sin(x * 30 + z * 25) * 2);
   return smax(smax(t, end - y, 0.012), y - top, 0.012);
 };
 const shoeF = (x0, y, z) => { const x = abs(x0) - 0.1; let t = smin(ell(x, y, z, 0, 0.055, 0.1, 0.05, 0.048, 0.085), ell(x, y, z, 0, 0.07, -0.015, 0.046, 0.062, 0.07), 0.05); t = smin(t, cap(x, y, z, [0, 0.07, -0.01], [0, 0.14, -0.008], 0.05, 0.05), 0.04); return smax(smax(t, 0.004 - y, 0.01), y - 0.165, 0.01); };
